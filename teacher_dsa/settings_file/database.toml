@@ -1,0 +1,2 @@
+[default]
+base_db_file = '@jinja {{this.base_data_path}}/database.db'
