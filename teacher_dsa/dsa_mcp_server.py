@@ -4,7 +4,7 @@ from mcp.server.fastmcp import FastMCP
 from datetime import datetime, timezone
 
 from teacher_dsa.database.manager import DBManager
-from teacher_dsa.database.dsa_repository import (
+from teacher_dsa.database.codewars_repository import (
     get_or_create_pattern,
     update_pattern_details,
     update_pattern_score,

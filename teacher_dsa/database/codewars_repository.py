@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from datetime import datetime
 
-from teacher_dsa.database.models import Pattern, Kata, Attempt, Mistake
+from teacher_dsa.database.codewars_models import Pattern, Kata, Attempt, Mistake
 
 
 # ---------------------------------------------------------
