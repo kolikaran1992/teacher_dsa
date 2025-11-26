@@ -1,9 +1,10 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from datetime import datetime
-from sqlalchemy.orm.attributes import flag_modified
+# Removed: from sqlalchemy.orm.attributes import flag_modified
 
-from teacher_dsa.database.leetcode_models import Pattern, Problem, Submission, Mistake
+from teacher_dsa.database.leetcode_models import Pattern, Problem, Submission
+# Removed: Mistake from imports
 
 
 # ---------------------------------------------------------
@@ -28,8 +29,7 @@ def get_or_create_pattern(
         name=name,
         description=description,
         template=template,
-        proficiency=0.0,
-        example_problems=[],
+        # Removed proficiency=0.0 and example_problems=[]
     )
     session.add(pattern)
     return pattern
@@ -45,13 +45,7 @@ def fetch_all_patterns(session: Session):
     return session.execute(select(Pattern)).scalars().all()
 
 
-def update_pattern_score(session: Session, pattern_name: str, delta: float):
-    pattern = fetch_pattern(session, pattern_name)
-    if pattern is None:
-        return None
-
-    pattern.proficiency = (pattern.proficiency or 0.0) + delta
-    return pattern.proficiency
+# Removed: update_pattern_score function
 
 
 # ---------------------------------------------------------
@@ -87,13 +81,8 @@ def create_problem(
         problem.primary_pattern = primary_pattern
         problem.category = category
 
-    # Ensure the primary pattern exists and record example problem
-    pattern = get_or_create_pattern(session, primary_pattern)
-    problems = list(pattern.example_problems or [])
-    if name not in problems:
-        problems.append(name)
-        pattern.example_problems = problems
-        flag_modified(pattern, "example_problems")
+    # Problem-First flow: Ensure the primary pattern exists
+    get_or_create_pattern(session, primary_pattern)
 
     return problem
 
@@ -121,8 +110,7 @@ def add_submission_to_problem(
     problem_name: str,
     code: str,
     reasoning: str,
-    mistakes: list,
-    llm_feedback: str,
+    is_correct: bool, # Replaced mistakes: list and llm_feedback: str
     timestamp: str,
 ):
     problem = fetch_problem(session, problem_name)
@@ -138,14 +126,13 @@ def add_submission_to_problem(
         timestamp=ts,
         code=code,
         reasoning=reasoning,
-        mistakes=mistakes,
-        llm_feedback=llm_feedback,
+        is_correct=is_correct, # New field
     )
 
     session.add(submission)
 
-    # Update status based on mistakes
-    if len(mistakes) == 0:
+    # Update status based on correctness
+    if is_correct:
         problem.status = "solved"
     else:
         problem.status = "revisit"
@@ -163,13 +150,13 @@ def update_pattern_details(
     name: str,
     description: str = None,
     template: str = None,
-    example_problem: str = None,
+    # Removed: example_problem: str = None,
 ):
     """
     Update fields of an existing pattern.
 
-    Uses list copy + reassignment + flag_modified to ensure SQLAlchemy
-    notices changes to the JSON column (example_problems).
+    The function should only update `description` and `template`, as 
+    `example_problem` logic is removed from `Pattern`.
     """
     pattern = session.query(Pattern).filter_by(name=name).one_or_none()
     if pattern is None:
@@ -181,13 +168,6 @@ def update_pattern_details(
     if template is not None:
         pattern.template = template
 
-    if example_problem is not None:
-        problems = list(pattern.example_problems or [])
-        if example_problem not in problems:
-            problems.append(example_problem)
-            pattern.example_problems = problems
-            flag_modified(pattern, "example_problems")
-
     return pattern
 
 
@@ -196,25 +176,4 @@ def update_pattern_details(
 # ---------------------------------------------------------
 
 
-def log_mistake(
-    session: Session,
-    name: str,
-    description: str,
-    related_patterns: list,
-):
-    mistake = session.execute(
-        select(Mistake).where(Mistake.name == name)
-    ).scalar_one_or_none()
-
-    if mistake:
-        mistake.times += 1
-        return mistake
-
-    mistake = Mistake(
-        name=name,
-        description=description,
-        related_patterns=related_patterns,
-        times=1,
-    )
-    session.add(mistake)
-    return mistake
+# Removed: log_mistake function
